@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from typing import List, Optional
 
 
 @dataclass
@@ -15,14 +14,6 @@ class ModelConfig:
     dropout: float = 0.0
     layer_norm_epsilon: float = 1e-5
     use_bias: bool = True
-
-
-@dataclass
-class TokenizerConfig:
-    """Configuration for the tokenizer (e.g., BPE)."""
-
-    vocab_size: int = 50257
-    special_tokens: Optional[List[str]] = None
 
 
 @dataclass

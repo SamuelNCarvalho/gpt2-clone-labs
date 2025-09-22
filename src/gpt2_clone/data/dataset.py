@@ -1,32 +1,38 @@
-from __future__ import annotations
+import torch
+from torch.utils.data import Dataset, DataLoader
+import tiktoken
 
-from typing import Any, Iterable, List, Sequence
+class TextDataset(Dataset):
+    """Simple dataset of token ID sequences."""
 
+    def __init__(self, txt, tokenizer, max_length, stride):
+        self.input_ids = []
+        self.target_ids = []
+        
+        token_ids = tokenizer.encode(txt, allowed_special={"<|endoftext|>"})
 
-class TextDataset:
-    """Simple dataset stub for tokenized text.
+        for i in range(0, len(token_ids) - max_length, stride):
+            input_chunk = token_ids[i:i + max_length]
+            target_chunk = token_ids[i + 1: i + max_length + 1]
+            self.input_ids.append(torch.tensor(input_chunk))
+            self.target_ids.append(torch.tensor(target_chunk))
 
-    Framework-agnostic. Adapt for PyTorch/TF if desired.
-    """
+    def __len__(self):
+        return len(self.input_ids)
 
-    def __init__(self, token_ids_sequences: Iterable[Sequence[int]], block_size: int) -> None:
-        self.block_size = int(block_size)
-        self._data: List[List[int]] = [list(seq) for seq in token_ids_sequences]
-
-    def __len__(self) -> int:
-        return len(self._data)
-
-    def __getitem__(self, idx: int) -> Any:
-        """Return raw item; adapt to (input, target) when implementing."""
-        return self._data[idx]
+    def __getitem__(self, idx):
+        return self.input_ids[idx], self.target_ids[idx]
 
 
 class DataCollator:
-    """Stub for collation/batching.
+    """Data collation/batching."""
 
-    Fill in padding, causal masking, etc.
-    """
+    def __call__(self, txt, batch_size=4, max_length=256, stride=128, shuffle=True, drop_last=True, num_workers=0):        
+        tokenizer = tiktoken.get_encoding("gpt2")
 
-    def __call__(self, batch: Sequence[Sequence[int]]) -> Any:
-        """Convert a list of sequences into a batch (tensors, masks, ...)."""
-        pass
+        dataset = TextDataset(txt, tokenizer, max_length, stride)
+
+        dataloader = DataLoader(
+            dataset, batch_size=batch_size, shuffle=shuffle, drop_last=drop_last, num_workers=num_workers)
+
+        return dataloader

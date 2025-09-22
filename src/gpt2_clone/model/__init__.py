@@ -1,1 +1,1 @@
-"""GPT-2 model modules (stubs)."""
+"""GPT-2 model modules."""
