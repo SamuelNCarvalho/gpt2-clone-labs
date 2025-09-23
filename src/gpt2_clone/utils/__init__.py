@@ -1,1 +1,1 @@
-"""Project utilities (stubs)."""
+"""Project utilities."""

@@ -1,1 +1,1 @@
-"""Training/evaluation stubs."""
+"""Training/evaluation."""

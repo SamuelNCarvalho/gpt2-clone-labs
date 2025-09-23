@@ -8,7 +8,7 @@ class TextDataset(Dataset):
     def __init__(self, txt, tokenizer, max_length, stride):
         self.input_ids = []
         self.target_ids = []
-        
+
         token_ids = tokenizer.encode(txt, allowed_special={"<|endoftext|>"})
 
         for i in range(0, len(token_ids) - max_length, stride):
@@ -24,15 +24,10 @@ class TextDataset(Dataset):
         return self.input_ids[idx], self.target_ids[idx]
 
 
-class DataCollator:
-    """Data collation/batching."""
+def create_dataloader(txt, batch_size=4, max_length=256, stride=128, shuffle=True, drop_last=True, num_workers=0):
+    tokenizer = tiktoken.get_encoding("gpt2")
 
-    def __call__(self, txt, batch_size=4, max_length=256, stride=128, shuffle=True, drop_last=True, num_workers=0):        
-        tokenizer = tiktoken.get_encoding("gpt2")
+    dataset = TextDataset(txt, tokenizer, max_length, stride)
 
-        dataset = TextDataset(txt, tokenizer, max_length, stride)
-
-        dataloader = DataLoader(
-            dataset, batch_size=batch_size, shuffle=shuffle, drop_last=drop_last, num_workers=num_workers)
-
-        return dataloader
+    return DataLoader(
+        dataset, batch_size=batch_size, shuffle=shuffle, drop_last=drop_last, num_workers=num_workers)

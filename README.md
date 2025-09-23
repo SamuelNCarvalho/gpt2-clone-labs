@@ -1,19 +1,42 @@
 GPT-2 Clone (Educational Skeleton)
+=================================
 
-An educational Python project with the structure of a GPT-2 clone.
-Classes and modules are defined but contain no implementation logic
-(inference, training, tokenization), so you can fill in the details
-as you learn the concepts.
+An educational PyTorch project that mirrors the structure of GPT-2. The modules
+are intentionally minimal so you can study language modeling, tokenization,
+training loops, and checkpointing by filling in the details yourself.
 
-Structure
-- `pyproject.toml`: project metadata (setuptools)
-- `src/gpt2_clone/`: main package
-  - `config.py`: configuration dataclasses
-  - `model/`: GPT-2 model modules
-    - `attention.py`, `mlp.py`, `block.py`, `transformer.py`
-  - `data/`: data utilities
-  - `training/`: trainer stub
-  - `utils/`: simple utilities (e.g., logging)
-- `scripts/`: command-line scripts (training and sampling)
+Project Structure
+-----------------
+- `src/gpt2_clone/`
+  - `config.py`: dataclasses for model and training configuration.
+  - `model/`: Transformer building blocks (`attention.py`, `mlp.py`, `block.py`, `transformer.py`).
+  - `data/`: dataset and dataloader utilities.
+  - `training/`: training loop (`Trainer`).
+  - `utils/`: small helpers (e.g., logging).
+- `scripts/`
+  - `train.py`: CLI entry point for training and checkpoint export.
 
+Requirements
+------------
+- Python 3.10+
+- PyTorch
+- tiktoken
+
+Quickstart
+----------
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e .
+```
+
+Running Training
+----------------
+```bash
+python scripts/train.py --data path/to/corpus.txt --out ./runs
+```
+
+The script reads the provided text file, creates a 90/10 train/validation split
+(where possible), runs the training loop, and saves the resulting checkpoint in
+`--out`.
 

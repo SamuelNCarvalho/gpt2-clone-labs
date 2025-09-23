@@ -1,5 +1,5 @@
-from torch import nn
 from __future__ import annotations
+from torch import nn
 
 from typing import Any
 

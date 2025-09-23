@@ -1,1 +1,1 @@
-"""Stubs for data loading and collation."""
+"""Data loading and collation."""

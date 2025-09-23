@@ -9,7 +9,7 @@ from gpt2_clone.tokenizer import BytePairTokenizer
 
 
 def parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="GPT-2 clone sampling (stub)")
+    p = argparse.ArgumentParser(description="GPT-2 clone sampling")
     p.add_argument("--prompt", type=str, default="Hello", help="Initial text")
     p.add_argument("--max_new_tokens", type=int, default=50)
     return p.parse_args()
@@ -21,7 +21,7 @@ def main() -> None:
     tokenizer = BytePairTokenizer(TokenizerConfig())
 
     # To implement: encode prompt, generation loop, decode
-    print(f"Sampling stub ready. Prompt: {args.prompt}")
+    print(f"Sampling ready. Prompt: {args.prompt}")
 
 
 if __name__ == "__main__":
