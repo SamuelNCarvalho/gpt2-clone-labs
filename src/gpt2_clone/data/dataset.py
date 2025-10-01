@@ -11,11 +11,22 @@ class TextDataset(Dataset):
 
         token_ids = tokenizer.encode(txt, allowed_special={"<|endoftext|>"})
 
-        for i in range(0, len(token_ids) - max_length, stride):
+        last_start = len(token_ids) - max_length
+        for i in range(0, last_start + 1, stride):
             input_chunk = token_ids[i:i + max_length]
             target_chunk = token_ids[i + 1: i + max_length + 1]
+
+            if len(input_chunk) < max_length or len(target_chunk) < max_length:
+                continue
+
             self.input_ids.append(torch.tensor(input_chunk))
             self.target_ids.append(torch.tensor(target_chunk))
+
+        if not self.input_ids and len(token_ids) <= max_length:
+            raise ValueError(
+                "Not enough tokens to build an input/target pair. "
+                f"Need at least {max_length + 1} tokens, got {len(token_ids)}."
+            )
 
     def __len__(self):
         return len(self.input_ids)
