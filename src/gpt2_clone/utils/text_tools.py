@@ -1,6 +1,11 @@
 import torch
+import torch.nn.functional as F
 
-def generate_text_simple(model, idx, max_new_tokens, context_size):
+
+def generate_text(model, idx, max_new_tokens, context_size, temperature=1.0, top_k=1):
+    if temperature <= 0:
+        raise ValueError("temperature must be positive")
+
     # idx is (B, T) array of indices in the current context
     for _ in range(max_new_tokens):
 
@@ -17,8 +22,20 @@ def generate_text_simple(model, idx, max_new_tokens, context_size):
         # (batch, n_token, vocab_size) becomes (batch, vocab_size)
         logits = logits[:, -1, :]
 
-        # Get the idx of the vocab entry with the highest logits value
-        idx_next = torch.argmax(logits, dim=-1, keepdim=True)  # (batch, 1)
+        logits = logits / temperature
+
+        if top_k is not None and top_k > 0:
+            top_k = min(top_k, logits.size(-1))
+            top_values, _ = torch.topk(logits, top_k)
+            cutoff = top_values[:, -1].unsqueeze(-1)
+            logits = torch.where(
+                logits < cutoff,
+                torch.full_like(logits, float("-inf")),
+                logits,
+            )
+
+        probs = F.softmax(logits, dim=-1)
+        idx_next = torch.multinomial(probs, num_samples=1)
 
         # Append sampled index to the running sequence
         idx = torch.cat((idx, idx_next), dim=1)  # (batch, n_tokens+1)

@@ -18,6 +18,36 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--data", type=str, help="Path to data")
     p.add_argument("--out", type=str, default="./runs", help="Output directory for artifacts")
     p.add_argument("--epochs", type=int, default=10, help="Training epochs")
+    p.add_argument(
+        "--context",
+        type=int,
+        default=256,
+        help="Context window (tokens) used by the model and datasets",
+    )
+    p.add_argument(
+        "--stride",
+        type=int,
+        default=128,
+        help="Token stride between consecutive training windows",
+    )
+    p.add_argument(
+        "--batch-size",
+        type=int,
+        default=2,
+        help="Batch size for training and validation dataloaders",
+    )
+    p.add_argument(
+        "--train-ratio",
+        type=float,
+        default=0.80,
+        help="Fraction of text used for training split (remaining for validation)",
+    )
+    p.add_argument(
+        "--dropout",
+        type=float,
+        default=0.2,
+        help="Dropout probability applied across the model",
+    )
     return p.parse_args()
 
 
@@ -33,6 +63,17 @@ def main() -> None:
 
     num_epochs = args.epochs
 
+    if args.context <= 0:
+        raise SystemExit("--context must be a positive integer")
+    if args.stride <= 0:
+        raise SystemExit("--stride must be a positive integer")
+    if args.batch_size <= 0:
+        raise SystemExit("--batch-size must be a positive integer")
+    if not 0.0 < args.train_ratio < 1.0:
+        raise SystemExit("--train-ratio must be between 0 and 1 (exclusive)")
+    if not 0.0 <= args.dropout < 1.0:
+        raise SystemExit("--dropout must be in [0, 1)")
+
     raw_text = data_path.read_text(encoding="utf-8")
 
     tokenizer = tiktoken.get_encoding("gpt2")
@@ -40,18 +81,21 @@ def main() -> None:
     total_tokens = len(tokenizer.encode(raw_text))
 
     model_config = ModelConfig()
-    model_config.n_ctx = 256
+    model_config.n_ctx = args.context
+    model_config.dropout = args.dropout
 
-    train_ratio = 0.80
+    stride = min(args.stride, model_config.n_ctx)
+
+    train_ratio = args.train_ratio
     split_idx = int(train_ratio * len(raw_text))
     train_data = raw_text[:split_idx]
     val_data = raw_text[split_idx:]
 
     train_loader = create_dataloader(
         train_data,
-        batch_size=2,
+        batch_size=args.batch_size,
         max_length=model_config.n_ctx,
-        stride=model_config.n_ctx,
+        stride=stride,
         drop_last=True,
         shuffle=True,
         num_workers=0
@@ -59,9 +103,9 @@ def main() -> None:
 
     val_loader = create_dataloader(
         val_data,
-        batch_size=2,
+        batch_size=args.batch_size,
         max_length=model_config.n_ctx,
-        stride=model_config.n_ctx,
+        stride=stride,
         drop_last=False,
         shuffle=False,
         num_workers=0
@@ -76,18 +120,6 @@ def main() -> None:
         print("Not enough tokens for the validation loader. "
             "Try to lower the `model_config.n_ctx` or "
             "decrease the `training_ratio`")
-
-    train_tokens = 0
-    for input_batch, target_batch in train_loader:
-        train_tokens += input_batch.numel()
-
-    val_tokens = 0
-    for input_batch, target_batch in val_loader:
-        val_tokens += input_batch.numel()
-
-    print("Training tokens:", train_tokens)
-    print("Validation tokens:", val_tokens)
-    print("All tokens:", train_tokens + val_tokens)
 
     model = GPT2Model(model_config)
 

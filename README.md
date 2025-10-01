@@ -41,6 +41,13 @@ Running Training
 python scripts/train.py --data the-verdict.txt --out ./runs --epochs 10
 ```
 
+Opções úteis:
+- `--context`: tamanho da janela de contexto (tokens) usada pelo modelo
+- `--stride`: deslocamento entre janelas consecutivas; reduza para gerar mais lotes
+- `--batch-size`: tamanho do batch para treino/validação
+- `--dropout`: probabilidade de dropout aplicada em todo o modelo
+- `--train-ratio`: fração do texto reservada ao conjunto de treino
+
 - `the-verdict.txt` (included here) is a small, plain-text sample corpus. Point
   `--data` to any UTF-8 text file to train on your own material. Very short
   files might not cover the 256-token context window configured in
@@ -56,7 +63,7 @@ python scripts/train.py --data the-verdict.txt --out ./runs --epochs 10
 Sampling From A Checkpoint
 --------------------------
 ```bash
-python scripts/sample.py --checkpoint ./runs/step_0019 --prompt "Every effort" --max_new_tokens 80
+python scripts/sample.py --checkpoint ./runs/step_0019 --prompt "Every effort" --max_new_tokens 80 --temperature 0.8 --top_k 40
 ```
 
 - `--checkpoint` must point to a file exported by the training script; the
@@ -64,6 +71,10 @@ python scripts/sample.py --checkpoint ./runs/step_0019 --prompt "Every effort" -
 - `--prompt` is tokenised with the same tokenizer used during training and the
   generated completion is printed to stdout.
 - `--max_new_tokens` limits how many tokens are sampled beyond the prompt.
+- `--temperature` controla a aleatoriedade das amostras (1.0 mantém o padrão,
+  valores menores deixam a saída mais determinística).
+- `--top_k` restringe a seleção aos `k` tokens com maior probabilidade
+  (use 0 para desativar o filtro e permitir toda a distribuição).
 
 Additional Notes
 ----------------
