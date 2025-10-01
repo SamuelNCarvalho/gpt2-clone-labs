@@ -102,10 +102,22 @@ def main() -> None:
         start_context="Every effort moves you", optimizer=optimizer
     )
 
+    output_dir = Path(args.out)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    existing_checkpoints = sorted(
+        (p for p in output_dir.glob("step_*") if p.is_file()),
+        key=lambda path: path.stat().st_mtime,
+    )
+    if existing_checkpoints:
+        latest_checkpoint = existing_checkpoints[-1]
+        trainer.load_checkpoint(str(latest_checkpoint))
+        print(f"Resumed training from checkpoint: {latest_checkpoint}")
+
     trainer.train()
 
-    # output_dir = Path(args.out)
-    # trainer.save_checkpoint(str(output_dir / f"step_{trainer.global_step}"))
+    checkpoint_name = f"step_{trainer.global_step}"
+    trainer.save_checkpoint(str(output_dir / checkpoint_name))
 
 
 if __name__ == "__main__":
